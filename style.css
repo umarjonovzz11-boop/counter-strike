@@ -1,0 +1,435 @@
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html,
+body {
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: #000;
+  font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+  user-select: none;
+}
+
+canvas#gameCanvas {
+  display: block;
+  width: 100vw;
+  height: 100vh;
+}
+
+/* Jonli Mini-Radar */
+#radarWrap {
+  position: fixed;
+  top: 16px;
+  left: 18px;
+  width: 156px;
+  height: 156px;
+  border-radius: 50%;
+  border: 2px solid rgba(212, 175, 55, 0.85);
+  background: rgba(10, 14, 18, 0.85);
+  box-shadow: 0 0 18px rgba(0, 0, 0, 0.75);
+  overflow: hidden;
+  z-index: 11;
+  pointer-events: none;
+}
+
+#radarCanvas {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+#radarLabel {
+  position: fixed;
+  top: 176px;
+  left: 18px;
+  width: 156px;
+  text-align: center;
+  font-size: 11px;
+  font-weight: bold;
+  color: #d4af37;
+  letter-spacing: 1px;
+  text-shadow: 0 1px 3px #000;
+  z-index: 11;
+  pointer-events: none;
+}
+
+/* Nishon */
+.crosshair {
+  position: fixed;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+  z-index: 10;
+}
+
+.ch-line {
+  position: absolute;
+  background: #00ff44;
+  box-shadow: 0 0 2px #000;
+}
+
+.ch-top { width: 2px; height: 9px; left: -1px; top: -15px; }
+.ch-bottom { width: 2px; height: 9px; left: -1px; top: 6px; }
+.ch-left { width: 9px; height: 2px; top: -1px; left: -15px; }
+.ch-right { width: 9px; height: 2px; top: -1px; left: 6px; }
+
+/* Snayper / Zoom ko'rinishi */
+#scopeOverlay {
+  position: fixed;
+  inset: 0;
+  display: none;
+  pointer-events: none;
+  z-index: 12;
+  background: radial-gradient(circle, transparent 28%, #000 29%);
+}
+
+#scopeOverlay::before {
+  content: "";
+  position: absolute;
+  top: 50%;
+  left: 0;
+  right: 0;
+  height: 2px;
+  background: #000;
+}
+
+#scopeOverlay::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 0;
+  bottom: 0;
+  width: 2px;
+  background: #000;
+}
+
+#peekIndicator {
+  position: fixed;
+  top: 96px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: rgba(212, 175, 55, 0.22);
+  border: 1px solid #d4af37;
+  color: #f1c40f;
+  padding: 4px 14px;
+  border-radius: 4px;
+  font-size: 12px;
+  font-weight: bold;
+  letter-spacing: 1px;
+  display: none;
+  z-index: 10;
+  pointer-events: none;
+}
+
+/* C4 Bomba banneri va zararsizlantirish paneli */
+#bombBanner {
+  position: fixed;
+  top: 56px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: rgba(20, 26, 36, 0.85);
+  border: 1px solid rgba(212, 175, 55, 0.6);
+  color: #f1c40f;
+  padding: 5px 18px;
+  border-radius: 5px;
+  font-size: 13px;
+  font-weight: bold;
+  letter-spacing: 1px;
+  z-index: 11;
+  pointer-events: none;
+}
+
+#bombBanner.planted {
+  background: rgba(150, 20, 20, 0.9);
+  border-color: #ff4d4d;
+  color: #fff;
+  animation: pulseBomb 1s infinite alternate;
+}
+
+@keyframes pulseBomb {
+  from { box-shadow: 0 0 4px #ff0000; }
+  to { box-shadow: 0 0 14px #ff4d4d; }
+}
+
+#defuseBox {
+  position: fixed;
+  top: 58%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  background: rgba(10, 14, 20, 0.9);
+  border: 1px solid #d4af37;
+  padding: 10px 20px;
+  border-radius: 6px;
+  color: #fff;
+  text-align: center;
+  display: none;
+  z-index: 15;
+  pointer-events: none;
+}
+
+#defuseBarWrap {
+  width: 220px;
+  height: 10px;
+  background: #222;
+  border-radius: 5px;
+  overflow: hidden;
+  margin-top: 6px;
+}
+
+#defuseBar {
+  width: 0%;
+  height: 100%;
+  background: #2ecc71;
+}
+
+/* Kill feed */
+#killFeed {
+  position: fixed;
+  top: 18px;
+  right: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  z-index: 10;
+  pointer-events: none;
+}
+
+.kill-msg {
+  background: rgba(10, 12, 16, 0.85);
+  border-right: 3px solid #d4af37;
+  padding: 6px 14px;
+  font-size: 13px;
+  color: #fff;
+  border-radius: 4px;
+  animation: fadeOut 3.2s forwards;
+}
+
+@keyframes fadeOut {
+  0%, 75% { opacity: 1; }
+  100% { opacity: 0; }
+}
+
+/* Yuqori va pastki HUD */
+.top-bar {
+  position: fixed;
+  top: 14px;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  gap: 16px;
+  background: rgba(10, 12, 16, 0.8);
+  border: 1px solid rgba(212, 175, 55, 0.5);
+  padding: 8px 20px;
+  border-radius: 6px;
+  color: #f5f5f5;
+  font-weight: bold;
+  font-size: 13px;
+  z-index: 10;
+}
+
+.top-bar span {
+  color: #d4af37;
+}
+
+.bottom-hud {
+  position: fixed;
+  bottom: 20px;
+  left: 26px;
+  right: 26px;
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  pointer-events: none;
+  z-index: 10;
+}
+
+.hud-group {
+  display: flex;
+  gap: 18px;
+  background: rgba(10, 12, 16, 0.8);
+  border: 1px solid rgba(212, 175, 55, 0.5);
+  padding: 12px 22px;
+  border-radius: 6px;
+  color: #d4af37;
+  font-size: 25px;
+  font-weight: bold;
+}
+
+.hud-item small {
+  display: block;
+  font-size: 11px;
+  color: #aaa;
+  letter-spacing: 1px;
+}
+
+/* Do'kon oynasi */
+#buyBackdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.55);
+  display: none;
+  align-items: center;
+  justify-content: center;
+  z-index: 25;
+}
+
+#buyMenu {
+  position: relative;
+  background: rgba(14, 16, 22, 0.96);
+  border: 2px solid #d4af37;
+  padding: 28px 36px;
+  border-radius: 8px;
+  color: #fff;
+  width: 460px;
+}
+
+#buyMenu h2 {
+  color: #d4af37;
+  margin-bottom: 16px;
+  letter-spacing: 1px;
+  padding-right: 28px;
+}
+
+.close-buy {
+  position: absolute;
+  top: 16px;
+  right: 18px;
+  background: transparent;
+  border: 1px solid #555;
+  color: #ccc;
+  width: 30px;
+  height: 30px;
+  border-radius: 4px;
+  font-size: 16px;
+  cursor: pointer;
+}
+
+.close-buy:hover {
+  border-color: #d4af37;
+  color: #d4af37;
+}
+
+.buy-item {
+  display: flex;
+  justify-content: space-between;
+  padding: 11px 14px;
+  margin-bottom: 8px;
+  background: #1c1f29;
+  border: 1px solid #333;
+  border-radius: 5px;
+  cursor: pointer;
+}
+
+.buy-item:hover {
+  border-color: #d4af37;
+  background: #262a38;
+}
+
+/* Boshlang'ich va yakuniy ekran */
+#startScreen {
+  position: fixed;
+  inset: 0;
+  background: rgba(8, 10, 14, 0.92);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  color: #fff;
+  z-index: 30;
+  text-align: center;
+  padding: 20px;
+}
+
+#startScreen h1 {
+  font-size: 48px;
+  color: #d4af37;
+  letter-spacing: 3px;
+  margin-bottom: 14px;
+}
+
+.selector-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 24px;
+  justify-content: center;
+  margin-bottom: 18px;
+}
+
+.selector-group {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+}
+
+.selector-title {
+  font-size: 11px;
+  font-weight: bold;
+  letter-spacing: 1.5px;
+  color: #d4af37;
+}
+
+.pill-group {
+  display: flex;
+  gap: 8px;
+}
+
+.pill {
+  background: #181c24;
+  border: 1px solid #444;
+  color: #ddd;
+  padding: 8px 14px;
+  border-radius: 5px;
+  font-size: 13px;
+  font-weight: bold;
+  cursor: pointer;
+}
+
+.pill:hover {
+  border-color: #d4af37;
+}
+
+.pill.active {
+  background: rgba(212, 175, 55, 0.22);
+  border-color: #d4af37;
+  color: #f1c40f;
+}
+
+#startScreen p {
+  color: #ccc;
+  margin-bottom: 22px;
+  font-size: 14px;
+  line-height: 1.7;
+}
+
+.btn {
+  background: #d4af37;
+  color: #09090b;
+  border: none;
+  padding: 15px 40px;
+  font-size: 18px;
+  font-weight: bold;
+  border-radius: 6px;
+  cursor: pointer;
+  letter-spacing: 1px;
+}
+
+.btn:hover {
+  background: #f1c40f;
+  transform: scale(1.04);
+}
+
+#damageFlash {
+  position: fixed;
+  inset: 0;
+  background: radial-gradient(circle, transparent 50%, rgba(220, 20, 20, 0.55) 100%);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.15s;
+  z-index: 9;
+}

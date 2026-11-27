@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+  <meta charset="UTF-8">
+  <title>Counter-Strike 3D WebGL (Ultimate Tactical Edition)</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <div id="damageFlash"></div>
+  <div id="scopeOverlay"></div>
+  <div id="peekIndicator">TEKIS UZOQDAN POYLASH (ZOOM)</div>
+
+  <div id="radarWrap">
+    <canvas id="radarCanvas" width="156" height="156"></canvas>
+  </div>
+  <div id="radarLabel">DUST2 RADAR</div>
+
+  <div class="crosshair" id="crosshair">
+    <div class="ch-line ch-top"></div>
+    <div class="ch-line ch-bottom"></div>
+    <div class="ch-line ch-left"></div>
+    <div class="ch-line ch-right"></div>
+  </div>
+
+  <div class="top-bar">
+    <div>XARITA: <span id="mapLabel">DUST2</span></div>
+    <div>DUSHMAN: <span id="spawnCount">0/15</span></div>
+    <div>YO'Q QILINDI: <span id="kills">0</span></div>
+    <div>PUL: <span id="money" style="color:#2ecc71;">$1000</span></div>
+    <div>[B] DO'KON &nbsp;|&nbsp; [G] GRANATA</div>
+  </div>
+
+  <div id="bombBanner">BOMBA 1 MARTA QO'YILADI — TERRORISTLAR NUQTAGA BORMOQDA</div>
+
+  <div id="defuseBox">
+    <div id="defuseText"><b>[E]</b> TUGMASINI BOSIB TURING — ZARARSIZLANTIRISH</div>
+    <div id="defuseBarWrap"><div id="defuseBar"></div></div>
+  </div>
+
+  <div id="killFeed"></div>
+
+  <div class="bottom-hud">
+    <div class="hud-group">
+      <div class="hud-item"><small>JON (HP)</small><span id="hp">250</span></div>
+      <div class="hud-item"><small>BRONEJILET</small><span id="armor">100</span></div>
+      <div class="hud-item"><small>GRANATA [G]</small><span id="grenades">4</span></div>
+    </div>
+    <div class="hud-group">
+      <div class="hud-item" style="text-align:right;">
+        <small id="wName">AK-47</small>
+        <span id="ammo">30 / 90</span>
+      </div>
+    </div>
+  </div>
+
+  <div id="buyBackdrop" onclick="handleBackdropClick(event)">
+    <div id="buyMenu" onclick="event.stopPropagation()">
+      <button class="close-buy" onclick="closeBuyMenu()" title="Yopish">✕</button>
+      <h2>[B] QUROL VA ANJOMLAR DO'KONI</h2>
+      <div class="buy-item" onclick="buyItem('armor')"><span>[1] Og'ir Bronejilet (+150 Armor)</span><b style="color:#2ecc71;">$650</b></div>
+      <div class="buy-item" onclick="buyItem('medkit')"><span>[2] Katta Medkit (+100 HP)</span><b style="color:#2ecc71;">$400</b></div>
+      <div class="buy-item" onclick="buyItem('awp')"><span>[3] AWP Snayper + O'q</span><b style="color:#2ecc71;">$1500</b></div>
+      <div class="buy-item" onclick="buyItem('ammo')"><span>[4] Barcha qurollarga to'liq o'q</span><b style="color:#2ecc71;">$300</b></div>
+      <div class="buy-item" onclick="buyItem('grenade')"><span>[5] HE Portlovchi Granata (+1)</span><b style="color:#2ecc71;">$300</b></div>
+      <p style="font-size:12px;color:#888;margin-top:10px;">Chetidagi bo'sh joyga bosing yoki <b>B</b> ni qayta bosing</p>
+    </div>
+  </div>
+
+  <div id="startScreen">
+    <h1 id="screenTitle">COUNTER-STRIKE 3D</h1>
+
+    <div class="selector-row" id="setupSelectors">
+      <div class="selector-group">
+        <span class="selector-title">XARITA TANLASH</span>
+        <div class="pill-group">
+          <button type="button" class="pill active" data-map="dust2" onclick="selectMap('dust2', this)">Dust2 (Cho'l)</button>
+          <button type="button" class="pill" data-map="yard" onclick="selectMap('yard', this)">Tactical Yard</button>
+        </div>
+      </div>
+      <div class="selector-group">
+        <span class="selector-title">BOT QIYINLIGI</span>
+        <div class="pill-group">
+          <button type="button" class="pill" data-diff="easy" onclick="selectDifficulty('easy', this)">Oson</button>
+          <button type="button" class="pill active" data-diff="medium" onclick="selectDifficulty('medium', this)">O'rta</button>
+          <button type="button" class="pill" data-diff="hard" onclick="selectDifficulty('hard', this)">Qiyin</button>
+        </div>
+      </div>
+    </div>
+
+    <p id="screenDesc">
+      <b>W A S D</b> — Tez yurish &nbsp;|&nbsp; <b>Chap tugma</b> — Otish &nbsp;|&nbsp; <b>O'ng tugma</b> — Uzoqdan poylash<br>
+      <b>G</b> — Granata (4 ta) &nbsp;|&nbsp; <b>E (bosib turish)</b> — C4 zararsizlantirish &nbsp;|&nbsp; <b>Space</b> — Sakrash<br>
+      <b>1</b> AK-47 &nbsp;|&nbsp; <b>2</b> AWP &nbsp;|&nbsp; <b>3</b> Deagle &nbsp;|&nbsp; <b>4</b> M4A1 &nbsp;|&nbsp; <b>5</b> Shotgun &nbsp;|&nbsp; <b>B</b> Do'kon
+    </p>
+    <button class="btn" id="startBtn">O'YINNI BOSHLASH</button>
+  </div>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <script src="game.js"></script>
+</body>
+</html>
